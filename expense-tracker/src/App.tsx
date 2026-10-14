@@ -12,12 +12,15 @@ import {
   getCategories,
 } from "./api/expenses";
 import type { AnalyticsSummary, Transaction, Category } from "./api/expenses";
+import Login from "./components/Login";
 
 function App() {
   const [summary, setSummary] = useState<AnalyticsSummary | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const [loggedIn, setLoggedIn] = useState(false);
 
   const fetchData = async () => {
     try {
@@ -51,6 +54,10 @@ function App() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  if (!loggedIn) {
+    return <Login onLogin={() => setLoggedIn(true)} />;
+  }
 
   return (
     <Box sx={{ maxWidth: 1400, mx: "auto", p: 3 }}>
