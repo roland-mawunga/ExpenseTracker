@@ -15,6 +15,11 @@ public class DatabaseBootstrap
 
     public void Initialize()
     {
+        // Make sure the data folder exists; SQLite creates the file but not its directory.
+        var directory = Path.GetDirectoryName(_settings.DatabaseFilePath);
+        if (!string.IsNullOrEmpty(directory))
+            Directory.CreateDirectory(directory);
+
         using var connection = new SqliteConnection(_settings.ConnectionString);
         connection.Open();
 

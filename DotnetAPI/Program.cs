@@ -35,6 +35,8 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+var databaseSettings = app.Services.GetRequiredService<DatabaseSettings>();
+app.Logger.LogInformation("Using SQLite database at {DatabasePath}", databaseSettings.DatabaseFilePath);
 app.Services.GetRequiredService<DatabaseBootstrap>().Initialize();
 
 app.UseExceptionHandler();
@@ -57,3 +59,6 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+// Exposes the implicit Program class to WebApplicationFactory in DotnetAPI.Tests.
+public partial class Program { }
