@@ -33,7 +33,7 @@ public class ExceptionHandlingTests : IDisposable
                 // Transactions read from a DB file in a directory that doesn't exist,
                 // so SQLite throws "unable to open database file" on every query.
                 var missingDir = Path.Combine(Path.GetTempPath(), $"missing-{Guid.NewGuid():N}");
-                var broken = DatabaseSettings.Create(Path.Combine(missingDir, "nope.db"), _db.Settings.SchemaPath);
+                var broken = DatabaseSettings.Create(Path.Combine(missingDir, "nope.db"));
                 services.RemoveAll<TransactionRepository>();
                 services.AddScoped(_ => new TransactionRepository(broken));
             });

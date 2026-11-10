@@ -7,9 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Update="Database\schema.sql">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
+    <!-- Schema migrations ship inside the assembly as "Migrations/NNN_name.sql" (see MigrationCatalog). -->
+    <EmbeddedResource Include="Database\Migrations\*.sql" LogicalName="Migrations/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

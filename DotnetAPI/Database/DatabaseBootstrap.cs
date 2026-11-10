@@ -7,10 +7,12 @@ namespace DotnetAPI.Database;
 public class DatabaseBootstrap
 {
     private readonly DatabaseSettings _settings;
+    private readonly MigrationRunner _migrationRunner;
 
-    public DatabaseBootstrap(DatabaseSettings settings)
+    public DatabaseBootstrap(DatabaseSettings settings, MigrationRunner migrationRunner)
     {
         _settings = settings;
+        _migrationRunner = migrationRunner;
     }
 
     public void Initialize()
@@ -20,12 +22,10 @@ public class DatabaseBootstrap
         if (!string.IsNullOrEmpty(directory))
             Directory.CreateDirectory(directory);
 
+        _migrationRunner.Migrate(_settings.ConnectionString, MigrationCatalog.LoadEmbedded());
+
         using var connection = new SqliteConnection(_settings.ConnectionString);
         connection.Open();
-
-        var sql = File.ReadAllText(_settings.SchemaPath);
-        connection.Execute(sql);
-
         SeedDefaultCategories(connection);
     }
 

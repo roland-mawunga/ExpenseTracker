@@ -5,10 +5,11 @@ using DotnetAPI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Database paths come from the "Database" config section, resolved against the
-// content root (DB file) and the app base directory (schema.sql), not the working directory.
+// The DB path comes from the "Database" config section, resolved against the content root,
+// not the working directory. Schema changes are applied by numbered migrations at startup.
 builder.Services.AddSingleton(
     DatabaseSettings.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));
+builder.Services.AddSingleton<MigrationRunner>();
 builder.Services.AddSingleton<DatabaseBootstrap>();
 
 builder.Services.AddScoped<CategoryRepository>();
