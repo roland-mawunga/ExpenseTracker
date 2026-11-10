@@ -2,21 +2,23 @@ using System.Data;
 using Dapper;
 using Microsoft.Data.Sqlite;
 
+namespace DotnetAPI.Database;
+
 public class DatabaseBootstrap
 {
-    private readonly string _connectionString;
+    private readonly DatabaseSettings _settings;
 
-    public DatabaseBootstrap(string connectionString)
+    public DatabaseBootstrap(DatabaseSettings settings)
     {
-        _connectionString = connectionString;
+        _settings = settings;
     }
 
     public void Initialize()
     {
-        using var connection = new SqliteConnection(_connectionString);
+        using var connection = new SqliteConnection(_settings.ConnectionString);
         connection.Open();
 
-        var sql = File.ReadAllText("Database/schema.sql");
+        var sql = File.ReadAllText(_settings.SchemaPath);
         connection.Execute(sql);
 
         SeedDefaultCategories(connection);

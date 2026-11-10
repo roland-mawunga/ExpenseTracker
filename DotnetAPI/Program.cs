@@ -1,23 +1,27 @@
+using DotnetAPI.Database;
+using DotnetAPI.Infrastructure;
 using DotnetAPI.Repositories;
 using DotnetAPI.Services;
 
-var builder = WebApplication.CreateBuilder(args);// builds server that will respond to our requests
+var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = "Data Source=expenses.db";
+// Database paths come from the "Database" config section, resolved against the
+// content root (DB file) and the app base directory (schema.sql), not the working directory.
+builder.Services.AddSingleton(
+    DatabaseSettings.FromConfiguration(builder.Configuration, builder.Environment.ContentRootPath));
+builder.Services.AddSingleton<DatabaseBootstrap>();
+
+builder.Services.AddScoped<CategoryRepository>();
+builder.Services.AddScoped<TransactionRepository>();
+builder.Services.AddScoped<CsvImportService>();
+builder.Services.AddScoped<AnalyticsService>();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddSingleton<CategoryRepository>(new CategoryRepository(connectionString));
-builder.Services.AddSingleton<TransactionRepository>(new TransactionRepository(connectionString));
-
-builder.Services.AddSingleton<CsvImportService>(new CsvImportService(
-    new CategoryRepository(connectionString)
-));
-builder.Services.AddSingleton<AnalyticsService>(new AnalyticsService(
-    new TransactionRepository(connectionString)
-));
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 builder.Services.AddCors(options =>
 {
@@ -31,21 +35,25 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+app.Services.GetRequiredService<DatabaseBootstrap>().Initialize();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 app.UseCors("AllowReact");
 
-new DatabaseBootstrap(connectionString).Initialize();
-
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    // app.MapOpenApi();
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+else
+{
+    // Local dev runs over plain HTTP (the frontend calls http://localhost:5171).
+    app.UseHttpsRedirection();
+}
 
-app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-

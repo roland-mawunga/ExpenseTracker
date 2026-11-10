@@ -1,6 +1,30 @@
-@DotnetAPI_HostAddress = http://localhost:5171
+@host = http://localhost:5171
 
-GET {{DotnetAPI_HostAddress}}/weatherforecast/
+GET {{host}}/api/categories
 Accept: application/json
 
 ###
+
+GET {{host}}/api/categories/1
+Accept: application/json
+
+###
+
+POST {{host}}/api/categories
+Content-Type: application/json
+
+{
+  "name": "Utilities",
+  "keywords": "electricity,water,internet",
+  "color": "#0EA5E9"
+}
+
+###
+
+GET {{host}}/api/transactions
+Accept: application/json
+
+###
+
+GET {{host}}/api/analytics/summary
+Accept: application/json

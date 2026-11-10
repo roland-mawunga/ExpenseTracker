@@ -1,5 +1,6 @@
 using System.Data;
 using Dapper;
+using DotnetAPI.Database;
 using DotnetAPI.Models;
 using Microsoft.Data.Sqlite;
 
@@ -9,9 +10,9 @@ public class TransactionRepository
 {
     private readonly string _connectionString;
 
-    public TransactionRepository(string connectionString)
+    public TransactionRepository(DatabaseSettings settings)
     {
-        _connectionString = connectionString;
+        _connectionString = settings.ConnectionString;
     }
 
     private IDbConnection CreateConnection() => new SqliteConnection(_connectionString);
@@ -35,21 +36,24 @@ public class TransactionRepository
         db.Execute(sql, transactions);
     }
 
-    public void UpdateCategory(int id, int? categoryId)
+    /// <returns>false if no transaction with that id exists.</returns>
+    public bool UpdateCategory(int id, int? categoryId)
     {
         using var db = CreateConnection();
-        db.Execute("UPDATE Transactions SET CategoryId = @CategoryId WHERE Id = @Id", new { Id = id, CategoryId = categoryId });
+        return db.Execute("UPDATE Transactions SET CategoryId = @CategoryId WHERE Id = @Id", new { Id = id, CategoryId = categoryId }) > 0;
     }
 
-    public void UpdateNotes(int id, string? notes)
+    /// <returns>false if no transaction with that id exists.</returns>
+    public bool UpdateNotes(int id, string? notes)
     {
         using var db = CreateConnection();
-        db.Execute("UPDATE Transactions SET Notes = @Notes WHERE Id = @Id", new { Id = id, Notes = notes });
+        return db.Execute("UPDATE Transactions SET Notes = @Notes WHERE Id = @Id", new { Id = id, Notes = notes }) > 0;
     }
 
-    public void Delete(int id)
+    /// <returns>false if no transaction with that id exists.</returns>
+    public bool Delete(int id)
     {
         using var db = CreateConnection();
-        db.Execute("DELETE FROM Transactions WHERE Id = @Id", new { Id = id });
+        return db.Execute("DELETE FROM Transactions WHERE Id = @Id", new { Id = id }) > 0;
     }
 }

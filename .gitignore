@@ -1,0 +1,16 @@
+# .NET build output
+bin/
+obj/
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# Test results
+TestResults/
+
+# IDE / user-specific
+.vs/
+*.user
+*.suo

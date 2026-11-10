@@ -21,26 +21,30 @@ public class CategoriesController : ControllerBase
         return Ok(_categoryRepository.GetAll());
     }
 
-    [HttpPost]
-    public IActionResult Create(Category category)
+    [HttpGet("{id}")]
+    public IActionResult GetById(int id)
     {
-        var id = _categoryRepository.Create(category);
-        category.Id = id;
-        return CreatedAtAction(nameof(GetAll), new { id }, category);
+        var category = _categoryRepository.GetById(id);
+        return category is null ? NotFound() : Ok(category);
+    }
+
+    [HttpPost]
+    public IActionResult Create(CategoryRequest request)
+    {
+        var category = request.ToCategory();
+        category.Id = _categoryRepository.Create(category);
+        return CreatedAtAction(nameof(GetById), new { id = category.Id }, category);
     }
 
     [HttpPut("{id}")]
-    public IActionResult Update(int id, Category category)
+    public IActionResult Update(int id, CategoryRequest request)
     {
-        category.Id = id;
-        _categoryRepository.Update(category);
-        return NoContent();
+        return _categoryRepository.Update(request.ToCategory(id)) ? NoContent() : NotFound();
     }
 
     [HttpDelete("{id}")]
     public IActionResult Delete(int id)
     {
-        _categoryRepository.Delete(id);
-        return NoContent();
+        return _categoryRepository.Delete(id) ? NoContent() : NotFound();
     }
 }
