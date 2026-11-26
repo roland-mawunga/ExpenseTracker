@@ -12,7 +12,34 @@ import {
 } from "@mui/material";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import { isAxiosError } from "axios";
 import { importCsv } from "../api/expenses";
+
+const DEFAULT_IMPORT_ERROR =
+  "Failed to import file. Make sure it is a valid CSV.";
+
+/**
+ * Turns an import failure into text for the error alert. The API answers with
+ * either a plain string (e.g. "File must be a CSV.") or a ProblemDetails object
+ * ({ title, detail }), which can't be rendered directly.
+ */
+function getImportErrorMessage(err: unknown): string {
+  if (isAxiosError(err)) {
+    const data: unknown = err.response?.data;
+
+    if (typeof data === "string" && data.trim()) return data;
+
+    if (data && typeof data === "object") {
+      const { detail, title } = data as { detail?: unknown; title?: unknown };
+      if (typeof detail === "string" && detail.trim()) return detail;
+      if (typeof title === "string" && title.trim()) return title;
+    }
+  }
+
+  if (err instanceof Error && err.message) return err.message;
+
+  return DEFAULT_IMPORT_ERROR;
+}
 
 interface Props {
   onImportSuccess: () => void;
@@ -37,13 +64,9 @@ export default function ImportCard({ onImportSuccess }: Props) {
         const data = await importCsv(file);
         setResult(data);
         onImportSuccess();
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error("Import error:", err);
-        setError(
-          err?.response?.data ||
-            err?.message ||
-            "Failed to import file. Make sure it is a valid CSV.",
-        );
+        setError(getImportErrorMessage(err));
       } finally {
         setLoading(false);
       }

@@ -50,8 +50,10 @@ export default function MonthlyChart({ data }: Props) {
                 border: `1px solid ${theme.palette.divider}`,
                 borderRadius: 8,
               }}
-              formatter={(value: any) => [
-                `R ${value.toLocaleString("en-ZA", { minimumFractionDigits: 2 })}`,
+              formatter={(value) => [
+                typeof value === "number"
+                  ? `R ${value.toLocaleString("en-ZA", { minimumFractionDigits: 2 })}`
+                  : String(value ?? ""),
               ]}
             />
             <Legend />
