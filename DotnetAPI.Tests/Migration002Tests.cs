@@ -51,7 +51,8 @@ public class Migration002Tests : IDisposable
 
         var applied = TestDatabase.NewRunner().Migrate(_db.Settings.ConnectionString, MigrationCatalog.LoadEmbedded());
 
-        Assert.Equal([1, 2], applied.Select(m => m.Version));   // 001 is a no-op on existing tables
+        // Later migrations run too; this test only cares that 001 and 002 ran first.
+        Assert.Equal([1, 2], applied.Select(m => m.Version).Take(2));   // 001 is a no-op on existing tables
         Assert.Equal(3, Rows().Count);
     }
 

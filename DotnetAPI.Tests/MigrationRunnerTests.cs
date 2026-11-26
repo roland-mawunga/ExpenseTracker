@@ -127,7 +127,8 @@ public class MigrationRunnerTests : IDisposable
     {
         var migrations = MigrationCatalog.LoadEmbedded();
 
-        Assert.Equal([1, 2], migrations.Select(m => m.Version));
+        // Numbered 1..N with no gaps.
+        Assert.Equal(Enumerable.Range(1, migrations.Count), migrations.Select(m => m.Version));
         Assert.Equal("initial", migrations[0].Name);
         Assert.All(migrations, m => Assert.False(string.IsNullOrWhiteSpace(m.Sql)));
     }
